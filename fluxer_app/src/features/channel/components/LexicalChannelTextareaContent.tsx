@@ -1,3 +1,4 @@
+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import Accessibility from '@app/features/accessibility/state/Accessibility';
@@ -245,6 +246,10 @@ export const LexicalChannelTextareaContent = observer(
 		const plusBackdropPressHandledAtRef = useRef(0);
 		const plusPressRef = useRef<{wasOpen: boolean; openedAt: number}>({wasOpen: false, openedAt: 0});
 		const textareaInputDisabled = disabled || inputSuppressed;
+
+		// Community Buttons beta-0.1: servidor autorizado.
+		const canUseCommunityButtons = channel.guildId === '1582550654923059200';
+
 		useMarkdownKeybinds(isFocused && !textareaInputDisabled, {preserveEditableFocusActions: true});
 		const plusContextMenuOpen = useContextMenuHoverState(plusButtonRef);
 		useEffect(() => {
@@ -672,6 +677,30 @@ export const LexicalChannelTextareaContent = observer(
 		const handleCloseMobilePlusSheet = useCallback(() => {
 			setMobilePlusSheetOpen(false);
 		}, []);
+
+		// Community Buttons beta-0.1: abrir la interfaz experimental.
+		const handleOpenCommunityButtons = useCallback(() => {
+			ContextMenuCommands.close();
+
+			if (textareaInputDisabled || !canUseCommunityButtons) {
+				return;
+			}
+
+			ModalCommands.push(
+				modal(() => (
+					<ConfirmModal
+						title="Community Buttons beta-0.1"
+						description="Interfaz experimental de Community Buttons. La creación y gestión de botones todavía no está disponible."
+						primaryText={i18n._(CONTINUE_DESCRIPTOR)}
+						secondaryText={i18n._(CANCEL_DESCRIPTOR)}
+						onPrimary={() => {}}
+						onSecondary={() => {}}
+						data-flx="channel.lexical-channel-textarea-content.community-buttons.confirm-modal"
+					/>
+				)),
+			);
+		}, [textareaInputDisabled, canUseCommunityButtons, i18n]);
+
 		const handleFileButtonClick = useCallback(async () => {
 			if (textareaInputDisabled) {
 				return;
@@ -1560,6 +1589,11 @@ export const LexicalChannelTextareaContent = observer(
 							onClose={handleCloseMobilePlusSheet}
 							onUploadFile={handleFileButtonClick}
 							onCreatePoll={canCreatePolls && !textareaInputDisabled ? handleCreatePoll : undefined}
+							onOpenButtons={
+								canUseCommunityButtons && !textareaInputDisabled
+									? handleOpenCommunityButtons
+									: undefined
+							}
 							textareaValue={value}
 							onUploadAsFile={handleUploadMessageAsFile}
 							data-flx="channel.lexical-channel-textarea-content.mobile-textarea-plus-bottom-sheet"
