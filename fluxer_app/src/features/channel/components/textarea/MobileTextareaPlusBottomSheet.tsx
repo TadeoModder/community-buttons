@@ -1,3 +1,4 @@
+
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {openChatGift} from '@app/features/gift/commands/ChatGiftEntry';
@@ -7,7 +8,13 @@ import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import {MenuBottomSheet, type MenuGroupType} from '@app/features/ui/menu_bottom_sheet/MenuBottomSheet';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
-import {ChartBarHorizontalIcon, GiftIcon, PaperclipIcon, UploadSimpleIcon} from '@phosphor-icons/react';
+import {
+	ChartBarHorizontalIcon,
+	GiftIcon,
+	PaperclipIcon,
+	UploadSimpleIcon,
+	SquaresFourIcon,
+} from '@phosphor-icons/react';
 import {observer} from 'mobx-react-lite';
 import {useMemo} from 'react';
 
@@ -15,13 +22,20 @@ const UPLOAD_FILE_DESCRIPTOR = msg({
 	message: 'Upload file',
 	comment: 'Button or menu action label in the channel and chat mobile textarea plus bottom sheet. Keep it concise.',
 });
+
 const UPLOAD_YOUR_MESSAGE_AS_A_FILE_DESCRIPTOR = msg({
 	message: 'Upload your message as a file',
 	comment: 'Button or menu action label in the channel and chat mobile textarea plus bottom sheet. Keep it concise.',
 });
+
 const SEND_GIFT_DESCRIPTOR = msg({
 	message: 'Send gift',
 	comment: 'Button or menu action label in the channel and chat mobile textarea plus bottom sheet. Keep it concise.',
+});
+
+const COMMUNITY_BUTTONS_DESCRIPTOR = msg({
+	message: 'Community Buttons (Beta)',
+	comment: 'Experimental community buttons menu entry.',
 });
 
 interface MobileTextareaPlusBottomSheetProps {
@@ -46,6 +60,7 @@ export const MobileTextareaPlusBottomSheet = observer(
 	}: MobileTextareaPlusBottomSheetProps) => {
 		const {i18n} = useLingui();
 		const canSendGift = useCanSendGift(isOpen);
+
 		const groups: Array<MenuGroupType> = useMemo(() => {
 			const items = [
 				{
@@ -61,8 +76,17 @@ export const MobileTextareaPlusBottomSheet = observer(
 						onClose();
 					},
 				},
+				{
+					icon: <SquaresFourIcon weight="bold" />,
+					label: i18n._(COMMUNITY_BUTTONS_DESCRIPTOR),
+					onClick: () => {
+						onClose();
+					},
+				},
 			];
+
 			const hasTextContent = textareaValue && textareaValue.trim().length > 0;
+
 			if (hasTextContent && onUploadAsFile) {
 				items.push({
 					icon: (
@@ -75,6 +99,7 @@ export const MobileTextareaPlusBottomSheet = observer(
 					},
 				});
 			}
+
 			if (onCreatePoll) {
 				items.push({
 					icon: (
@@ -89,6 +114,7 @@ export const MobileTextareaPlusBottomSheet = observer(
 					},
 				});
 			}
+
 			if (canSendGift) {
 				items.push({
 					icon: <GiftIcon data-flx="channel.textarea.mobile-textarea-plus-bottom-sheet.groups.gift-icon" />,
@@ -98,8 +124,19 @@ export const MobileTextareaPlusBottomSheet = observer(
 					},
 				});
 			}
+
 			return [{items}];
-		}, [canSendGift, giftChannelId, onClose, onCreatePoll, onUploadFile, textareaValue, onUploadAsFile, i18n.locale]);
+		}, [
+			canSendGift,
+			giftChannelId,
+			onClose,
+			onCreatePoll,
+			onUploadFile,
+			textareaValue,
+			onUploadAsFile,
+			i18n.locale,
+		]);
+
 		return (
 			<MenuBottomSheet
 				isOpen={isOpen}
