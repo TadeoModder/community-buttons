@@ -1,4 +1,3 @@
-
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {openChatGift} from '@app/features/gift/commands/ChatGiftEntry';
