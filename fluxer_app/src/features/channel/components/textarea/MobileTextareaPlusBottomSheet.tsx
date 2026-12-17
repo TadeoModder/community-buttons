@@ -12,8 +12,8 @@ import {
 	ChartBarHorizontalIcon,
 	GiftIcon,
 	PaperclipIcon,
-	UploadSimpleIcon,
 	SquaresFourIcon,
+	UploadSimpleIcon,
 } from '@phosphor-icons/react';
 import {observer} from 'mobx-react-lite';
 import {useMemo} from 'react';
@@ -46,6 +46,7 @@ interface MobileTextareaPlusBottomSheetProps {
 	onCreatePoll?: () => void;
 	textareaValue?: string;
 	onUploadAsFile?: () => void;
+	onOpenButtons?: () => void;
 }
 
 export const MobileTextareaPlusBottomSheet = observer(
@@ -57,6 +58,7 @@ export const MobileTextareaPlusBottomSheet = observer(
 		onCreatePoll,
 		textareaValue,
 		onUploadAsFile,
+		onOpenButtons,
 	}: MobileTextareaPlusBottomSheetProps) => {
 		const {i18n} = useLingui();
 		const canSendGift = useCanSendGift(isOpen);
@@ -76,14 +78,17 @@ export const MobileTextareaPlusBottomSheet = observer(
 						onClose();
 					},
 				},
-				{
+			];
+
+			if (onOpenButtons) {
+				items.push({
 					icon: <SquaresFourIcon weight="bold" />,
 					label: i18n._(COMMUNITY_BUTTONS_DESCRIPTOR),
 					onClick: () => {
-						onClose();
+						ModalCommands.runAfterBottomSheetClose(onClose, onOpenButtons);
 					},
-				},
-			];
+				});
+			}
 
 			const hasTextContent = textareaValue && textareaValue.trim().length > 0;
 
@@ -131,6 +136,7 @@ export const MobileTextareaPlusBottomSheet = observer(
 			giftChannelId,
 			onClose,
 			onCreatePoll,
+			onOpenButtons,
 			onUploadFile,
 			textareaValue,
 			onUploadAsFile,
